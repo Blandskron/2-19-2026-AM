@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h2>Lista de Productos</h2>
+<a href="{% url 'product_create_front' %}">Nuevo Producto</a>
+
+<table border="1">
+<tr>
+    <th>Nombre</th>
+    <th>Precio</th>
+    <th>Stock</th>
+    <th>Acciones</th>
+</tr>
+{% for product in products %}
+<tr>
+    <td>{{ product.nombre }}</td>
+    <td>{{ product.precio }}</td>
+    <td>{{ product.stock }}</td>
+    <td>
+        <a href="{% url 'product_update_front' product.id %}">Editar</a>
+        <a href="{% url 'product_delete_front' product.id %}">Eliminar</a>
+    </td>
+</tr>
+{% endfor %}
+</table>
+
+{% endblock %}
