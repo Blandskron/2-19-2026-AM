@@ -1,0 +1,7 @@
+# Core Framework
+Django>=4.2,<5.2
+
+# Django REST Framework para la API de 'productos_api'
+djangorestframework>=3.14.0
+
+# django-cors-headers>=4.3.0  # Descomenta esto si usas CORS para conectar React/Vue
