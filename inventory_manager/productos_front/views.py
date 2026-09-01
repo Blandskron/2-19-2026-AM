@@ -19,29 +19,29 @@ def product_create(request):
         form = ProductoForm(request.POST)
         if form.is_valid():
             form.save()
-            return redirect('product_list_front')
+            return redirect('productos_front:product_list')
     else:
         form = ProductoForm()
     return render(request, 'productos_front/product_form.html', {'form': form})
 
 
 # UPDATE
-def product_update(request, id):
-    product = get_object_or_404(Producto, id=id)
+def product_update(request, pk):
+    product = get_object_or_404(Producto, pk=pk)
     if request.method == 'POST':
         form = ProductoForm(request.POST, instance=product)
         if form.is_valid():
             form.save()
-            return redirect('product_list_front')
+            return redirect('productos_front:product_list')
     else:
         form = ProductoForm(instance=product)
     return render(request, 'productos_front/product_form.html', {'form': form})
 
 
 # DELETE
-def product_delete(request, id):
-    product = get_object_or_404(Producto, id=id)
+def product_delete(request, pk):
+    product = get_object_or_404(Producto, pk=pk)
     if request.method == 'POST':
         product.delete()
-        return redirect('product_list_front')
+        return redirect('productos_front:product_list')
     return render(request, 'productos_front/product_confirm_delete.html', {'product': product})

@@ -1,15 +1,20 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Sistema MVC Inventario</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sistema de Inventario</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
 </head>
 <body>
-    <h1>Sistema de Inventario</h1>
-    <nav>
-        <a href="{% url 'product_list_front' %}">Productos</a> |
-    </nav>
-    <hr>
-    {% block content %}{% endblock %}
+    <header>
+        <h1>Sistema de Inventario</h1>
+        <nav aria-label="Navegación principal">
+            <a href="{% url 'productos_front:product_list' %}">Productos</a>
+            <a href="{% url 'admin:index' %}">Administración</a>
+        </nav>
+    </header>
+    <main>{% block content %}{% endblock %}</main>
 </body>
 </html>

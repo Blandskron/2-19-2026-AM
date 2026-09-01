@@ -1,7 +1,3 @@
-# Core Framework
-Django>=4.2,<5.2
-
-# Django REST Framework para la API de 'productos_api'
-djangorestframework>=3.14.0
-
-# django-cors-headers>=4.3.0  # Descomenta esto si usas CORS para conectar React/Vue
+# Versiones fijadas para que el entorno educativo sea reproducible.
+Django==5.2.17
+djangorestframework==3.18.0

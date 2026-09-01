@@ -1,59 +1,200 @@
-# Django Inventory Manager - Views, Front, Back & API
+# Django Inventory Manager
 
-Este es un **proyecto educativo** enfocado en demostrar y comparar múltiples formas de construir y exponer operaciones CRUD (Crear, Leer, Actualizar, Eliminar) utilizando Django. 
+Proyecto educativo que implementa el mismo inventario de productos mediante tres interfaces. Su objetivo es comparar el flujo HTML tradicional de Django, una API JSON construida con Django puro y una API equivalente con Django REST Framework (DRF).
 
-El sistema simula un administrador de inventarios (`inventory_manager`) para gestionar una base de datos de **Productos**, implementando la lógica del lado del servidor de dos maneras distintas para fines de aprendizaje.
+## Qué aprenderás
 
-## 🚀 Enfoques del Proyecto
+- cómo una URL dirige una petición hacia una vista;
+- cómo `ModelForm` valida y guarda un modelo;
+- cómo funcionan plantillas, herencia, CSRF y el patrón POST/redirect/GET;
+- cómo crear respuestas JSON manuales y procesar `POST`, `PUT`, `PATCH` y `DELETE`;
+- qué automatiza un `ModelViewSet` de DRF;
+- cómo explorar modelos en Django Admin y probar cada interfaz;
+- cómo ejecutar Django localmente o en Docker.
 
-El código expone los datos de los productos utilizando dos arquitecturas diferentes dentro del mismo proyecto:
+## Funcionalidades
 
-### 1. Django REST Framework (`productos_api`)
-Este enfoque utiliza la librería estándar de la industria, **Django REST Framework (DRF)**.
-- **Implementación:** Hace uso de `viewsets.ModelViewSet`.
-- **Ventajas:** Con unas pocas líneas de código genera un CRUD completo, robusto y auto-documentado.
-- **Serialización:** Utiliza `ProductoSerializer` para transformar los objetos a JSON.
+- CRUD web en `/front/products/`;
+- CRUD JSON manual bajo `/back/products/`;
+- CRUD de DRF y API navegable en `/api/productos/`;
+- administración de productos en `/admin/`;
+- carga idempotente de tres productos de ejemplo;
+- creación opcional de un superusuario educativo al iniciar Docker.
 
-### 2. Vistas Nativas de Django / JSON Backend (`productos_back`)
-Este enfoque demuestra cómo construir una API "desde cero" sin usar librerías externas para APIs, empleando únicamente las herramientas base de Django.
-- **Implementación:** Vistas basadas en funciones (Function-Based Views) decoradas con restricciones de métodos HTTP (`@require_http_methods`) y manejo de CSRF (`@csrf_exempt`).
-- **Ventajas:** Excelente para entender qué sucede bajo el capó de un request HTTP y cómo Django maneja los datos.
-- **Serialización y Validación:** Transforma modelos a diccionarios con `model_to_dict` y valida entradas usando el clásico `ProductoForm`.
+## Tecnologías y requisitos
 
----
+- Python 3.10 o superior (Docker utiliza Python 3.12);
+- Django 5.2.17;
+- Django REST Framework 3.18.0;
+- SQLite;
+- Docker con Compose, opcional;
+- Git.
 
-## 📡 Endpoints (Rutas de la API)
+Las versiones de Python están respaldadas por la versión fijada de Django. No se requieren PostgreSQL, Redis ni un frontend JavaScript.
 
-### API REST Framework (`/api/productos/`)
-Generados automáticamente por el `ModelViewSet`. Los resultados se devuelven ordenados por el ID de forma descendente.
+## Instalación local
 
-| Método   | Ruta / Endpoint             | Acción |
-| :---     | :---                        | :--- |
-| **GET**  | `/api/productos/`           | Listar todos los productos |
-| **POST** | `/api/productos/`           | Crear un nuevo producto |
-| **GET**  | `/api/productos/{id}/`      | Obtener detalles de un producto específico |
-| **PUT**  | `/api/productos/{id}/`      | Actualizar completamente un producto |
-| **PATCH**| `/api/productos/{id}/`      | Actualizar parcialmente un producto |
-| **DELETE**| `/api/productos/{id}/`     | Eliminar un producto |
+```bash
+git clone https://github.com/Blandskron/views-front-back-api-django.git
+cd views-front-back-api-django
+python -m venv .venv
+```
 
-### API Back Funcional (Manual)
-Manejados individualmente en `productos_back/views.py`.
+Activa el entorno en Linux o macOS:
 
-| Método | Acción | Función que lo maneja |
-| :--- | :--- | :--- |
-| **GET** | Listar productos (`values()`) | `product_list_api` |
-| **GET** | Detalle de un producto | `product_detail_api` |
-| **POST** | Crear producto (`ProductoForm`) | `product_create_api` |
-| **PUT/PATCH/POST** | Actualizar producto | `product_update_api` |
-| **DELETE/POST** | Eliminar producto | `product_delete_api` |
+```bash
+source .venv/bin/activate
+```
 
----
+En PowerShell:
 
-## 🛠️ Tecnologías Utilizadas
-- **Python**
-- **Django** (Core, Forms, JsonResponse, model_to_dict)
-- **Django REST Framework (DRF)**
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
 
-## ⚙️ Notas de Desarrollo
-- La API de DRF actualmente está configurada con `permission_classes = [AllowAny]`, lo que permite acceso público sin autenticación (ideal para pruebas y desarrollo frontal).
-- Las vistas manuales usan el decorador `@csrf_exempt` en operaciones de escritura (POST, PUT) para facilitar las pruebas con clientes externos (como Postman o un frontend en React/Vue) sin lidiar con los tokens CSRF por ahora.
+Instala y prepara la base de datos:
+
+```bash
+python -m pip install -r requirements.txt
+cd inventory_manager
+python manage.py migrate
+python manage.py seed_products
+```
+
+Crea un administrador interactivo y arranca el servidor:
+
+```bash
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+Abre <http://127.0.0.1:8000/>. La raíz redirige al listado de productos y el admin está en <http://127.0.0.1:8000/admin/>.
+
+## Variables de entorno
+
+El proyecto tiene valores predeterminados aptos solo para desarrollo. Copia `.env.example` a `.env` si usarás Docker y cambia al menos la contraseña:
+
+```bash
+cp .env.example .env
+```
+
+En PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+| Variable | Uso |
+| --- | --- |
+| `DEBUG` | Activa información de depuración; debe ser `False` en producción. |
+| `SECRET_KEY` | Firma criptográfica de Django; el valor del ejemplo no es un secreto real. |
+| `ALLOWED_HOSTS` | Hosts separados por coma. |
+| `SQLITE_PATH` | Ruta opcional de SQLite; Compose la configura en un volumen. |
+| `DJANGO_SUPERUSER_*` | Credenciales que consume `create_demo_superuser`. |
+
+La aplicación lee estas variables directamente desde el entorno; la ejecución local no carga `.env` automáticamente. Compose sí interpola el archivo `.env` cuando existe.
+
+## Docker
+
+Desde la raíz del repositorio:
+
+```bash
+docker compose up --build
+```
+
+El contenedor ejecuta migraciones y crea el superusuario configurado antes de iniciar Django. Con los valores predeterminados educativos el usuario es `admin` y la contraseña es `change-me`; cámbiala en `.env`. La base SQLite persiste en el volumen `django_data`.
+
+Carga datos y detén los servicios con:
+
+```bash
+docker compose exec web python manage.py seed_products
+docker compose down
+```
+
+Para reiniciar también los datos locales de Docker (acción destructiva):
+
+```bash
+docker compose down --volumes
+```
+
+El servidor de desarrollo de Django es apropiado para esta práctica, no para producción.
+
+## Endpoints
+
+| Interfaz | Método y ruta | Propósito |
+| --- | --- | --- |
+| HTML | `GET /front/products/` | Listar productos. |
+| HTML | `GET/POST /front/products/create/` | Mostrar y procesar el formulario. |
+| HTML | `GET/POST /front/products/edit/<id>/` | Editar un producto. |
+| HTML | `GET/POST /front/products/delete/<id>/` | Confirmar y eliminar. |
+| JSON manual | `GET /back/products/` | Listar. |
+| JSON manual | `GET /back/products/<id>/` | Ver detalle. |
+| JSON manual | `POST /back/products/create/` | Crear con JSON o formulario. |
+| JSON manual | `PUT/PATCH/POST /back/products/<id>/update/` | Actualizar; `PATCH` admite campos parciales. |
+| JSON manual | `DELETE/POST /back/products/<id>/delete/` | Eliminar. |
+| DRF | `/api/productos/` y `/api/productos/<id>/` | CRUD REST estándar y API navegable. |
+
+Ejemplo manual:
+
+```bash
+curl -X POST http://127.0.0.1:8000/back/products/create/ \
+  -H "Content-Type: application/json" \
+  -d '{"nombre":"Cable USB-C","descripcion":"Un metro","precio":"8.90","stock":10}'
+```
+
+Las dos APIs permiten acceso anónimo y la API manual exime CSRF en sus operaciones de escritura para facilitar clientes externos. Es una decisión educativa de desarrollo, no una política adecuada para una aplicación pública.
+
+## Flujo educativo
+
+```text
+Navegador → URL → view funcional → ProductoForm/Producto → template → HTML
+Cliente   → URL → view funcional → ProductoForm/Producto → JsonResponse
+Cliente   → router DRF → ModelViewSet → serializer/modelo → Response JSON
+```
+
+Las tres rutas comparten el modelo `Producto`; modificar datos desde una interfaz se refleja en las demás.
+
+## Estructura
+
+```text
+.
+├── inventory_manager/
+│   ├── inventory_manager/   # settings y URL raíz
+│   ├── productos/           # modelo, formulario, admin y comandos
+│   ├── productos_front/     # CRUD HTML con vistas funcionales
+│   ├── productos_back/      # API JSON manual
+│   ├── productos_api/       # serializer, router y ViewSet de DRF
+│   ├── static/              # CSS compartido
+│   ├── templates/           # base y pantallas HTML
+│   └── manage.py
+├── docs/                    # arquitectura, resolución de problemas y estado
+├── Dockerfile
+├── compose.yaml
+├── docker-entrypoint.sh
+├── requirements.txt
+└── AGENTS.md
+```
+
+Consulta [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) para saber dónde cambiar cada comportamiento.
+
+## Tests y verificaciones
+
+Ejecuta desde `inventory_manager/`:
+
+```bash
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py test
+```
+
+Desde la raíz también puedes validar Compose:
+
+```bash
+docker compose config
+```
+
+Los tests cubren validaciones del modelo, navegación y creación HTML, procesamiento JSON manual y el ViewSet de DRF.
+
+## Próximos pasos
+
+Después de comprender las tres interfaces, agrega autenticación y permisos a las APIs, escribe una prueba de autorización y compara el manejo de errores manual con el de DRF. Consulta [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) si algo no arranca.
